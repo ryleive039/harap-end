@@ -1,40 +1,50 @@
 "use client";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
-import Navbar from "@/components/navbar";
-
-const API = process.env.NEXT_PUBLIC_API_URL;
+import Navbar from "../../components/navbar";
 
 export default function HomePage() {
-  const router = useRouter();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [userName, setUserName] = useState("");
 
-  const handleLogout = async () => {
-    try {
-      axios.post(`${API}/api/auth/logout`, {}, {
-        headers: {
-          "Content-Type": "application/json"
-        },
-        withCredentials: true
+  useEffect(() => {
+    
+    axios.get("/api/getCookies", { withCredentials: true })
+      .then(res => {
+        if (res.data && res.data.firstName) {
+          setUserName(res.data.firstName);
+        } else {
+         
+          setUserName(res.data.email);
+        }
       })
-      router.push("/login");
-    } catch (error) {
-      console.log(error);
-    }
-  };
+      .catch(err => {
+        console.error("Failed to fetch user:", err);
+      });
+  }, []);
+
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-100 flex-grow flex flex-col items-center justify-center p-10 text-center">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-neutral-900 relative overflow-hidden px-6 text-center">
       <Navbar />
 
-      <h1 className="text-3xl font-bold mb-4">Welcome to Our Website 🎉</h1>
-      <p className="text-gray-700 max-w-2xl">
-        This is the introduction of our website. You can explore different
-        pages using the navigation bar above.
-        Go to <strong>About Us</strong> to learn how we built this, or use
-        <strong> Contact Us</strong> to reach out.
-      </p>
+      {/* Dark subtle gradient background */}
+      <div className="absolute inset-0 bg-gradient-to-b from-neutral-900 via-neutral-950 to-black" />
+
+      {/* Soft accent glows */}
+      <div className="absolute w-[600px] h-[600px] rounded-full bg-indigo-500/10 blur-[200px] top-20 left-20" />
+      <div className="absolute w-[350px] h-[350px] rounded-full bg-blue-500/10 blur-[180px] right-10 bottom-20" />
+
+      {/* Main content */}
+      <div className="relative z-10 max-w-2xl">
+        <h1 className="text-5xl font-extrabold text-white drop-shadow-lg mb-6">
+          Welcome User
+        </h1>
+        <p className="text-gray-300 leading-relaxed text-lg">
+          Welcome to the edge of tomorrow—explore, discover, and experience the future. 
+          Step into a world where every moment pulses with innovation, 
+          and every discovery sparks new possibilities.
+        </p>
+      </div>
     </div>
   );
 }
